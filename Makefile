@@ -1,7 +1,7 @@
 VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 LDFLAGS := -s -w -X github.com/skryfon-org/gostrata/cmd.AppVersion=$(VERSION)
 
-.PHONY: build install test smoke vet lint snapshot clean help
+.PHONY: release build install test smoke vet lint snapshot clean help
 
 help: ## Show this help menu
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z_-]+:.*## / {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -26,6 +26,11 @@ lint: ## Check formatting
 
 snapshot: ## Build a local multi-platform release (needs goreleaser)
 	goreleaser release --snapshot --clean
+
+release: ## Tag and push a release: make release V=1.3.0 (CI/GoReleaser does the rest)
+	@test -n "$(V)" || (echo "usage: make release V=x.y.z" && exit 1)
+	@test -z "$$(git status --porcelain)" || (echo "working tree dirty" && exit 1)
+	git tag -a v$(V) -m "v$(V)" && git push origin v$(V)
 
 clean: ## Remove build output
 	rm -rf bin dist
