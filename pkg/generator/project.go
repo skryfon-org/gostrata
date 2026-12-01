@@ -42,6 +42,7 @@ type ProjectConfig struct {
 	Database string `json:"database"`
 	Router   string `json:"router"`
 	ORM      string `json:"orm"`
+	Version  string `json:"gostrata_version,omitempty"` // CLI version that generated the project
 }
 
 const projectConfigFile = ".gostrata.json"
@@ -58,6 +59,7 @@ type ProjectOptions struct {
 	NoTidy      bool   // skip `go mod tidy`
 	Force       bool   // allow generating into a non-empty directory (overwrites files)
 	DryRun      bool   // print the files that would be created and exit
+	Version     string // gostrata CLI version, recorded in .gostrata.json
 }
 
 // DBDefaultPort is the engine's standard port (used by config, .env and docker-compose templates).
@@ -217,7 +219,7 @@ func GenerateProject(opts ProjectOptions) (err error) {
 		return nil
 	}
 
-	cfgJSON, _ := json.MarshalIndent(ProjectConfig{Database: opts.Database, Router: opts.Router, ORM: opts.ORM}, "", "  ")
+	cfgJSON, _ := json.MarshalIndent(ProjectConfig{Database: opts.Database, Router: opts.Router, ORM: opts.ORM, Version: opts.Version}, "", "  ")
 	if err := os.WriteFile(filepath.Join(opts.TargetDir, projectConfigFile), append(cfgJSON, '\n'), 0644); err != nil {
 		return fmt.Errorf("failed to write %s: %w", projectConfigFile, err)
 	}

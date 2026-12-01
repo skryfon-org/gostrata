@@ -130,6 +130,7 @@ var newCmd = &cobra.Command{
 			NoTidy:      flagNoTidy,
 			Force:       flagForce,
 			DryRun:      flagDryRun,
+			Version:     AppVersion,
 		}
 
 		if err := generator.GenerateProject(opts); err != nil {
